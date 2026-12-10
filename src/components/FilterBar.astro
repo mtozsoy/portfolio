@@ -1,0 +1,50 @@
+---
+/**
+ * Category filter. Buttons toggle `hidden` on the `[data-cats]` items inside
+ * the nearest `[data-filter-scope]`. Items list categories as "a|b|c".
+ */
+interface Props {
+  label: string;
+  allLabel: string;
+  options: { value: string; label: string }[];
+}
+
+const { label, allLabel, options } = Astro.props;
+---
+
+<div class="filters" role="group" aria-label={label} data-filter-bar>
+  <button type="button" class="filter-btn" aria-pressed="true" data-value="">{allLabel}</button>
+  {
+    options.map((o) => (
+      <button type="button" class="filter-btn" aria-pressed="false" data-value={o.value}>
+        {o.label}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-filter-bar]').forEach((bar) => {
+    const scope = bar.closest('[data-filter-scope]') ?? document;
+    const buttons = [...bar.querySelectorAll<HTMLButtonElement>('button')];
+    const items = [...scope.querySelectorAll<HTMLElement>('[data-cats]')];
+    const groups = [...scope.querySelectorAll<HTMLElement>('[data-filter-group]')];
+    const empty = scope.querySelector<HTMLElement>('[data-filter-empty]');
+
+    const apply = (value: string) => {
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.value === value)));
+      let shown = 0;
+      items.forEach((el) => {
+        const match = !value || (el.dataset.cats ?? '').split('|').includes(value);
+        el.hidden = !match;
+        if (match) shown++;
+      });
+      groups.forEach((g) => {
+        g.hidden = !g.querySelector('[data-cats]:not([hidden])');
+      });
+      if (empty) empty.hidden = shown > 0;
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.value ?? '')));
+  });
+</script>

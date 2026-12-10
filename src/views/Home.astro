@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import About from '../components/About.astro';
+import FeaturedProjects from '../components/FeaturedProjects.astro';
+import Experience from '../components/Experience.astro';
+import Contact from '../components/Contact.astro';
+import PostList from '../components/PostList.astro';
+import { getPosts } from '../lib/blog';
+import { localePath, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const posts = (await getPosts()).slice(0, 3);
+---
+
+<Base>
+  <Hero lang={lang} />
+  <About lang={lang} />
+  <FeaturedProjects lang={lang} />
+  <Experience lang={lang} />
+  {
+    posts.length > 0 && (
+      <section id="blog" class="wrap section" aria-labelledby="blog-title">
+        <div class="section-head">
+          <h2 id="blog-title">{t('blog.recent')}</h2>
+        </div>
+        <PostList lang={lang} posts={posts} />
+        <a class="btn" href={localePath(lang, '/blog')} style="margin-top: 2rem">
+          {t('blog.all')}
+        </a>
+      </section>
+    )
+  }
+  <Contact lang={lang} />
+</Base>

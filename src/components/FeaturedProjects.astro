@@ -1,0 +1,121 @@
+---
+import { projects, categoryLabels, statusLabels } from '../data/projects';
+import { localePath, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const featured = projects.filter((p) => p.featured);
+---
+
+<section id="projects" class="wrap section" aria-labelledby="projects-title">
+  <div class="section-head">
+    <h2 id="projects-title">{t('projects.title')}</h2>
+    <p>{t('projects.lead')}</p>
+  </div>
+
+  <ol class="featured">
+    {
+      featured.map((p) => (
+        <li class="item">
+          <div class="side">
+            <h3>{p.name}</h3>
+            <span class="status" data-status={p.status}>{statusLabels[lang][p.status]}</span>
+            <ul class="tags" aria-label={lang === 'tr' ? 'Kategoriler' : 'Categories'}>
+              {p.categories.map((c) => <li class="tag">{categoryLabels[lang][c]}</li>)}
+            </ul>
+          </div>
+          <div class="main">
+            <p class="summary">{p.summary[lang]}</p>
+            <ul class="points">
+              {p.points[lang].map((pt) => <li>{pt}</li>)}
+            </ul>
+            <p class="stack">{p.stack.join(', ')}</p>
+            {p.repo && (
+              <a class="repo" href={p.repo} rel="noopener">
+                {t('projects.source')}
+                <span class="visually-hidden">: {p.name}</span>
+              </a>
+            )}
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+
+  <a class="btn more" href={localePath(lang, '/projects')}>{t('projects.all')}</a>
+</section>
+
+<style>
+  .featured {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: minmax(14rem, 22rem) 1fr;
+    gap: 1.25rem clamp(2rem, 5vw, 5rem);
+    padding-block: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .side {
+    display: grid;
+    align-content: start;
+    gap: 0.8rem;
+  }
+
+  h3 {
+    font-size: var(--step-2);
+    font-stretch: 85%;
+    transition: color 0.2s var(--ease);
+  }
+
+  .item:hover h3 {
+    color: var(--accent-ink);
+  }
+
+  .main {
+    max-width: 40rem;
+  }
+
+  .summary {
+    font-size: var(--step-1);
+    line-height: 1.45;
+  }
+
+  .points {
+    color: var(--ink-soft);
+    padding-left: 1.1rem;
+    margin-bottom: 1rem;
+  }
+
+  .points li + li {
+    margin-top: 0.35rem;
+  }
+
+  .points li::marker {
+    color: var(--violet);
+  }
+
+  .repo {
+    font-size: var(--step--1);
+    font-weight: 600;
+  }
+
+  .more {
+    margin-top: 2rem;
+  }
+
+  @media (max-width: 760px) {
+    .item {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

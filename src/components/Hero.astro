@@ -1,0 +1,142 @@
+---
+import NeuralNet from './NeuralNet';
+import { cvHref, localePath, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="scene" aria-hidden="true">
+    <NeuralNet client:idle />
+  </div>
+
+  <div class="wrap hero-inner">
+    <p class="kicker">{t('hero.kicker')}</p>
+    <h1 id="hero-title">{t('hero.title')}</h1>
+    <p class="body">{t('hero.body')}</p>
+    <p class="badge"><span class="pulse" aria-hidden="true"></span>{t('hero.badge')}</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href={localePath(lang, '/projects')}>{t('hero.cta.projects')}</a>
+      <a class="btn" href={cvHref[lang]} download>{t('hero.cta.cv')}</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: min(92svh, 56rem);
+    display: grid;
+    align-items: center;
+    overflow: hidden;
+    margin-top: -4.25rem;
+    padding-top: 4.25rem;
+    isolation: isolate;
+  }
+
+  /* Soft glow that shows even before (or without) WebGL. */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    background:
+      radial-gradient(40rem 30rem at 78% 45%, color-mix(in oklab, var(--violet) 26%, transparent), transparent 70%),
+      radial-gradient(26rem 22rem at 92% 70%, color-mix(in oklab, var(--cyan) 16%, transparent), transparent 70%);
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0 0 0 34%;
+    z-index: -1;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 30%);
+    mask-image: linear-gradient(to right, transparent, #000 30%);
+  }
+
+  .hero-inner {
+    padding-block: 4rem 5rem;
+  }
+
+  .kicker {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    margin-bottom: 1rem;
+  }
+
+  h1 {
+    font-size: var(--step-4);
+    font-stretch: 84%;
+    font-weight: 680;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    max-width: 14ch;
+    margin-bottom: 1.5rem;
+  }
+
+  .body {
+    max-width: 36rem;
+    font-size: var(--step-1);
+    color: var(--ink-soft);
+    line-height: 1.5;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0.5rem 0 2rem;
+    padding: 0.35rem 0.9rem 0.35rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in oklab, var(--cyan) 40%, transparent);
+    background: color-mix(in oklab, var(--cyan) 8%, transparent);
+    font-size: var(--step--1);
+    font-weight: 500;
+  }
+
+  .pulse {
+    position: relative;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--cyan);
+  }
+
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--cyan);
+    animation: ping 2.4s var(--ease) infinite;
+  }
+
+  @keyframes ping {
+    0% { transform: scale(1); opacity: 0.7; }
+    80%, 100% { transform: scale(2.8); opacity: 0; }
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  @media (max-width: 760px) {
+    .scene {
+      inset: 0;
+      opacity: 0.45;
+    }
+    .hero {
+      min-height: auto;
+    }
+    .hero-inner {
+      padding-block: 3rem 4rem;
+    }
+  }
+</style>

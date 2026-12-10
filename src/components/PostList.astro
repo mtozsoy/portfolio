@@ -1,0 +1,83 @@
+---
+import { formatDate, postHref, readingMinutes, type Post } from '../lib/blog';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  posts: Post[];
+}
+
+const { lang, posts } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<ul class="posts" data-filter-list>
+  {
+    posts.map((post) => (
+      <li data-cats={post.data.tags.join('|')}>
+        <a href={postHref(post)}>
+          <h3>{post.data.title}</h3>
+          <p>{post.data.description}</p>
+        </a>
+        <p class="meta">
+          <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, lang)}</time>
+          <span>
+            {readingMinutes(post)} {t('blog.readingTime')}
+          </span>
+          {post.data.lang !== lang && <span class="other">{t('blog.otherLang')}</span>}
+          {post.data.draft && <span class="other">draft</span>}
+        </p>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .posts {
+    list-style: none;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .posts li {
+    padding-block: 1.75rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .posts li[hidden] {
+    display: none;
+  }
+
+  a {
+    text-decoration: none;
+    display: block;
+    max-width: 44rem;
+  }
+
+  h3 {
+    font-size: var(--step-2);
+    font-stretch: 88%;
+    margin-bottom: 0.5rem;
+  }
+
+  a:hover h3 {
+    color: var(--accent-ink);
+  }
+
+  a p {
+    color: var(--ink-soft);
+    margin-bottom: 0.6rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1.25rem;
+    margin: 0;
+    color: var(--ink-faint);
+    font-size: var(--step--1);
+  }
+
+  .other {
+    color: var(--accent-ink);
+  }
+</style>

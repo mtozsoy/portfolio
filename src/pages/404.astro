@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { useTranslations } from '../i18n/ui';
+
+const t = useTranslations('tr');
+const en = useTranslations('en');
+---
+
+<Base title={t('404.title')}>
+  <div class="wrap nf">
+    <h1>404</h1>
+    <p>{t('404.body')} <a href="/">{t('404.home')}</a></p>
+    <p lang="en">{en('404.body')} <a href="/en/">{en('404.home')}</a></p>
+  </div>
+</Base>
+
+<style>
+  .nf {
+    padding-block: 6rem 2rem;
+  }
+  h1 {
+    font-size: var(--step-4);
+    background: var(--grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    width: fit-content;
+    margin-bottom: 1rem;
+  }
+  p {
+    color: var(--ink-soft);
+  }
+</style>

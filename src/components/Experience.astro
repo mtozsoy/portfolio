@@ -1,0 +1,126 @@
+---
+import { experience } from '../data/experience';
+import { useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section id="experience" class="wrap section" aria-labelledby="exp-title">
+  <div class="section-head">
+    <h2 id="exp-title">{t('exp.title')}</h2>
+  </div>
+
+  <ol class="timeline">
+    {
+      experience.map((e) => (
+        <li>
+          <p class="period">{e.period[lang]}</p>
+          <div>
+            <h3>{e.role[lang]}</h3>
+            <p class="org">
+              {e.org}, {e.place[lang]}
+            </p>
+            <ul>
+              {e.points[lang].map((pt) => <li>{pt}</li>)}
+            </ul>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .timeline {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    position: relative;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: calc(14rem + 1.25rem);
+    top: 0.5rem;
+    bottom: 0.5rem;
+    width: 2px;
+    background: linear-gradient(var(--violet), var(--cyan), transparent);
+  }
+
+  .timeline > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 14rem 1fr;
+    gap: 2.5rem;
+    padding-bottom: 2.75rem;
+  }
+
+  .timeline > li::before {
+    content: '';
+    position: absolute;
+    left: calc(14rem + 1.25rem - 5px);
+    top: 0.45rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--violet);
+  }
+
+  .timeline > li:first-child::before {
+    background: var(--cyan);
+    border-color: var(--cyan);
+  }
+
+  .period {
+    margin: 0;
+    text-align: right;
+    color: var(--ink-faint);
+    font-size: var(--step--1);
+    padding-top: 0.2rem;
+  }
+
+  h3 {
+    font-size: var(--step-1);
+    margin-bottom: 0.3rem;
+  }
+
+  .org {
+    color: var(--accent-ink);
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+  }
+
+  .timeline ul {
+    color: var(--ink-soft);
+    padding-left: 1.1rem;
+    max-width: 40rem;
+  }
+
+  .timeline ul li + li {
+    margin-top: 0.35rem;
+  }
+
+  @media (max-width: 760px) {
+    .timeline::before {
+      left: 5px;
+    }
+    .timeline > li {
+      grid-template-columns: 1fr;
+      gap: 0.3rem;
+      padding-left: 2rem;
+    }
+    .timeline > li::before {
+      left: 0;
+    }
+    .period {
+      text-align: left;
+    }
+  }
+</style>

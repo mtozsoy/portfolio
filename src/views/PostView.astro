@@ -1,0 +1,133 @@
+---
+import { render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { formatDate, readingMinutes, type Post } from '../lib/blog';
+import { localePath, useTranslations } from '../i18n/ui';
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const lang = post.data.lang;
+const t = useTranslations(lang);
+const { Content } = await render(post);
+---
+
+<Base title={post.data.title} description={post.data.description}>
+  <article class="wrap post">
+    <a class="back" href={localePath(lang, '/blog')}>{t('blog.back')}</a>
+    <header>
+      <h1>{post.data.title}</h1>
+      <p class="meta">
+        <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, lang)}</time>
+        <span>{readingMinutes(post)} {t('blog.readingTime')}</span>
+      </p>
+      {
+        post.data.tags.length > 0 && (
+          <ul class="tags">
+            {post.data.tags.map((tag) => (
+              <li class="tag">{tag}</li>
+            ))}
+          </ul>
+        )
+      }
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+  </article>
+</Base>
+
+<style>
+  .post {
+    max-width: 44rem;
+    padding-top: clamp(2.5rem, 2rem + 3vw, 5rem);
+  }
+
+  .back {
+    font-size: var(--step--1);
+    color: var(--ink-soft);
+  }
+
+  header {
+    margin: 1.5rem 0 3rem;
+    display: grid;
+    gap: 1rem;
+  }
+
+  h1 {
+    font-size: var(--step-3);
+    font-stretch: 85%;
+  }
+
+  .meta {
+    display: flex;
+    gap: 1.25rem;
+    margin: 0;
+    color: var(--ink-faint);
+    font-size: var(--step--1);
+  }
+
+  .prose {
+    font-size: 1.08rem;
+    line-height: 1.75;
+  }
+
+  .prose :global(h2) {
+    font-size: var(--step-2);
+    margin: 2.5rem 0 1rem;
+  }
+
+  .prose :global(h3) {
+    font-size: var(--step-1);
+    margin: 2rem 0 0.75rem;
+  }
+
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-left: 1.3rem;
+    margin-bottom: 1em;
+  }
+
+  .prose :global(blockquote) {
+    margin: 1.5rem 0;
+    padding-left: 1.1rem;
+    border-left: 2px solid var(--violet);
+    color: var(--ink-soft);
+  }
+
+  .prose :global(:not(pre) > code) {
+    font-size: 0.9em;
+    padding: 0.1em 0.35em;
+    border-radius: 5px;
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+  }
+
+  .prose :global(pre) {
+    padding: 1.1rem 1.25rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    overflow-x: auto;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  :global([data-theme='light']) .prose :global(.astro-code),
+  :global([data-theme='light']) .prose :global(.astro-code span) {
+    color: var(--shiki-light) !important;
+    background-color: var(--shiki-light-bg) !important;
+  }
+
+  :global([data-theme='dark']) .prose :global(.astro-code),
+  :global([data-theme='dark']) .prose :global(.astro-code span) {
+    color: var(--shiki-dark) !important;
+    background-color: var(--shiki-dark-bg) !important;
+  }
+
+  .prose :global(img) {
+    border-radius: var(--radius);
+    margin-block: 1.5rem;
+  }
+</style>
