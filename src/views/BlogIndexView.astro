@@ -47,12 +47,11 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.lo
   }
 
   h1 {
-    font-size: var(--step-4);
-    font-stretch: 80%;
+    font-size: var(--text-h1);
     letter-spacing: -0.03em;
   }
 
   .empty {
-    color: var(--ink-soft);
+    color: var(--muted);
   }
 </style>

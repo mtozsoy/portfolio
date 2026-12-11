@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import FilterBar from '../components/FilterBar.astro';
-import { projects, categoryLabels, statusLabels, type Category, type Project } from '../data/projects';
+import ProjectRow from '../components/ProjectRow.astro';
+import { projects, categoryLabels, type Category, type Project } from '../data/projects';
 import { useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -11,9 +12,9 @@ interface Props {
 const { lang } = Astro.props;
 const t = useTranslations(lang);
 
-const used = [...new Set(projects.flatMap((p) => p.categories))] as Category[];
+const used = new Set(projects.flatMap((p) => p.categories));
 const order = Object.keys(categoryLabels[lang]) as Category[];
-const options = order.filter((c) => used.includes(c)).map((c) => ({ value: c, label: categoryLabels[lang][c] }));
+const options = order.filter((c) => used.has(c)).map((c) => ({ value: c, label: categoryLabels[lang][c] }));
 
 const groups: { title: string; items: Project[] }[] = [
   { title: t('projects.personal'), items: projects.filter((p) => p.kind === 'personal') },
@@ -23,9 +24,9 @@ const groups: { title: string; items: Project[] }[] = [
 
 <Base title={t('projects.page.title')}>
   <div class="wrap page" data-filter-scope>
-    <header class="section-head">
-      <h1>{t('projects.page.title')}</h1>
-      <p>{t('projects.page.lead')}</p>
+    <header class="head">
+      <h1 class="h1">{t('projects.page.title')}</h1>
+      <p class="lead muted">{t('projects.page.lead')}</p>
     </header>
 
     <FilterBar label={t('projects.filter.label')} allLabel={t('projects.filter.all')} options={options} />
@@ -33,130 +34,51 @@ const groups: { title: string; items: Project[] }[] = [
     {
       groups.map((g) => (
         <section class="group" data-filter-group aria-label={g.title}>
-          <h2>{g.title}</h2>
-          <ul class="rows">
+          <h2 class="group-title">{g.title}</h2>
+          <ul class="list">
             {g.items.map((p) => (
-              <li class="row" data-cats={p.categories.join('|')}>
-                <div class="name">
-                  <h3>
-                    {p.repo ? (
-                      <a href={p.repo} rel="noopener">
-                        {p.name}
-                      </a>
-                    ) : (
-                      p.name
-                    )}
-                  </h3>
-                  <span class="status" data-status={p.status}>
-                    {statusLabels[lang][p.status]}
-                  </span>
-                </div>
-                <div class="desc">
-                  {p.role && <p class="role">{p.role[lang]}</p>}
-                  <p>{p.summary[lang]}</p>
-                  <p class="stack">{p.stack.join(', ')}</p>
-                </div>
-                <ul class="tags">
-                  {p.categories.map((c) => (
-                    <li class="tag">{categoryLabels[lang][c]}</li>
-                  ))}
-                </ul>
-              </li>
+              <ProjectRow project={p} lang={lang} />
             ))}
           </ul>
         </section>
       ))
     }
-    <p class="empty" data-filter-empty hidden>{t('projects.empty')}</p>
+    <p class="muted" data-filter-empty hidden>{t('projects.empty')}</p>
   </div>
 </Base>
 
 <style>
   .page {
-    padding-top: clamp(3rem, 2rem + 4vw, 6rem);
+    padding-block: clamp(3rem, 2rem + 4vw, 6rem) 2rem;
   }
 
-  h1 {
-    font-size: var(--step-4);
-    font-stretch: 80%;
-    letter-spacing: -0.03em;
+  .head {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 3rem;
+  }
+
+  .lead {
+    font-size: var(--text-large);
   }
 
   .group + .group {
-    margin-top: var(--space-l);
+    margin-top: 3rem;
   }
 
   .group[hidden] {
     display: none;
   }
 
-  h2 {
-    font-size: var(--step-1);
-    color: var(--ink-faint);
-    font-weight: 500;
+  .group-title {
+    font-family: var(--font-body);
+    font-size: var(--text-small);
+    font-weight: 400;
+    color: var(--muted);
     margin-bottom: 0.75rem;
   }
 
-  .rows {
-    list-style: none;
+  .list {
     border-bottom: 1px solid var(--line);
-  }
-
-  .row {
-    display: grid;
-    grid-template-columns: minmax(12rem, 18rem) 1fr minmax(10rem, 14rem);
-    gap: 0.75rem 2.5rem;
-    padding-block: 1.5rem;
-    border-top: 1px solid var(--line);
-  }
-
-  .row[hidden] {
-    display: none;
-  }
-
-  .name {
-    display: grid;
-    align-content: start;
-    gap: 0.5rem;
-  }
-
-  h3 {
-    font-size: var(--step-1);
-  }
-
-  h3 a {
-    text-decoration: none;
-  }
-
-  .desc p {
-    margin: 0 0 0.35rem;
-  }
-
-  .desc p:not(.stack):not(.role) {
-    color: var(--ink-soft);
-  }
-
-  .role {
-    font-weight: 600;
-    color: var(--accent-ink);
-  }
-
-  .row .tags {
-    align-content: start;
-    justify-content: flex-end;
-  }
-
-  .empty {
-    padding-block: 2rem;
-    color: var(--ink-soft);
-  }
-
-  @media (max-width: 860px) {
-    .row {
-      grid-template-columns: 1fr;
-    }
-    .row .tags {
-      justify-content: flex-start;
-    }
   }
 </style>

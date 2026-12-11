@@ -342,7 +342,7 @@ export default function NeuralNet() {
         <Boundary>
           <Canvas
             dpr={[1, 1.75]}
-            camera={{ position: [0, 0, compact ? 13 : 12.5], fov: 45 }}
+            camera={{ position: [0, 0, compact ? 11.5 : 12], fov: 45 }}
             frameloop={still ? 'demand' : visible ? 'always' : 'never'}
             gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
             style={{ opacity: 0, animation: 'nn-in 1.4s ease forwards' }}

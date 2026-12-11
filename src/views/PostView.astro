@@ -23,15 +23,7 @@ const { Content } = await render(post);
         <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date, lang)}</time>
         <span>{readingMinutes(post)} {t('blog.readingTime')}</span>
       </p>
-      {
-        post.data.tags.length > 0 && (
-          <ul class="tags">
-            {post.data.tags.map((tag) => (
-              <li class="tag">{tag}</li>
-            ))}
-          </ul>
-        )
-      }
+      {post.data.tags.length > 0 && <p class="post-tags">{post.data.tags.map((tag) => `#${tag}`).join('  ')}</p>}
     </header>
     <div class="prose">
       <Content />
@@ -46,8 +38,8 @@ const { Content } = await render(post);
   }
 
   .back {
-    font-size: var(--step--1);
-    color: var(--ink-soft);
+    font-size: var(--text-small);
+    color: var(--muted);
   }
 
   header {
@@ -57,16 +49,22 @@ const { Content } = await render(post);
   }
 
   h1 {
-    font-size: var(--step-3);
-    font-stretch: 85%;
+    font-size: var(--text-h1);
+  }
+
+  .post-tags {
+    margin: 0;
+    font-size: var(--text-small);
+    color: var(--muted);
+    white-space: pre-wrap;
   }
 
   .meta {
     display: flex;
     gap: 1.25rem;
     margin: 0;
-    color: var(--ink-faint);
-    font-size: var(--step--1);
+    color: var(--muted);
+    font-size: var(--text-small);
   }
 
   .prose {
@@ -74,13 +72,17 @@ const { Content } = await render(post);
     line-height: 1.75;
   }
 
+  .prose :global(p) {
+    margin-bottom: 1.2em;
+  }
+
   .prose :global(h2) {
-    font-size: var(--step-2);
+    font-size: var(--text-project);
     margin: 2.5rem 0 1rem;
   }
 
   .prose :global(h3) {
-    font-size: var(--step-1);
+    font-size: var(--text-h3);
     margin: 2rem 0 0.75rem;
   }
 
@@ -94,20 +96,20 @@ const { Content } = await render(post);
     margin: 1.5rem 0;
     padding-left: 1.1rem;
     border-left: 2px solid var(--violet);
-    color: var(--ink-soft);
+    color: var(--muted);
   }
 
   .prose :global(:not(pre) > code) {
     font-size: 0.9em;
     padding: 0.1em 0.35em;
     border-radius: 5px;
-    background: var(--bg-raised);
+    background: var(--surface);
     border: 1px solid var(--line);
   }
 
   .prose :global(pre) {
     padding: 1.1rem 1.25rem;
-    border-radius: var(--radius);
+    border-radius: 12px;
     border: 1px solid var(--line);
     overflow-x: auto;
     font-size: 0.9rem;
@@ -127,7 +129,7 @@ const { Content } = await render(post);
   }
 
   .prose :global(img) {
-    border-radius: var(--radius);
+    border-radius: 12px;
     margin-block: 1.5rem;
   }
 </style>
