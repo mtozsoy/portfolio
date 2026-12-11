@@ -5,7 +5,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 
 // Update SITE_URL (or this fallback) once the custom domain is live.
-const site = process.env.SITE_URL ?? 'https://mtozsoy.vercel.app';
+const site = process.env.SITE_URL ?? 'https://portfolio-seven-gamma.vercel.app';
 
 export default defineConfig({
   site,
