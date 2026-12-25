@@ -31,6 +31,7 @@ const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort((a, b) => a.lo
             <FilterBar
               label={lang === 'tr' ? 'Etikete göre filtrele' : 'Filter by tag'}
               allLabel={t('blog.filter.all')}
+              countLabel={t('filter.count')}
               options={tags.map((tag) => ({ value: tag, label: tag }))}
             />
           )}

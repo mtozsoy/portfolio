@@ -10,8 +10,11 @@ import * as THREE from 'three';
 
 type Theme = 'dark' | 'light';
 
-const VIOLET = new THREE.Color('#8b5cf6');
-const CYAN = new THREE.Color('#22d3ee');
+/** Same values as --violet / --cyan in global.css. */
+const PALETTE: Record<Theme, [THREE.Color, THREE.Color]> = {
+  dark: [new THREE.Color('#8b5cf6'), new THREE.Color('#22d3ee')],
+  light: [new THREE.Color('#7444e8'), new THREE.Color('#0b86a3')],
+};
 
 interface Graph {
   nodes: THREE.Vector3[];
@@ -97,7 +100,8 @@ function Network({ compact, still, theme }: { compact: boolean; still: boolean; 
   const pointer = useRef({ x: 0, y: 0 });
   const maxPulses = compact ? 40 : 90;
 
-  const layerColor = (li: number) => VIOLET.clone().lerp(CYAN, li / (graph.layerSizes.length - 1));
+  const [from, to] = PALETTE[theme];
+  const layerColor = (li: number) => from.clone().lerp(to, li / (graph.layerSizes.length - 1));
 
   // Edges as one LineSegments with per-vertex gradient colour.
   const edgeGeom = useMemo(() => {
@@ -115,7 +119,7 @@ function Network({ compact, still, theme }: { compact: boolean; still: boolean; 
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     return g;
-  }, [graph]);
+  }, [graph, theme]);
 
   const pulseGeom = useMemo(() => {
     const g = new THREE.BufferGeometry();
@@ -132,7 +136,7 @@ function Network({ compact, still, theme }: { compact: boolean; still: boolean; 
   const tmp = useMemo(() => new THREE.Object3D(), []);
   const tmpColor = useMemo(() => new THREE.Color(), []);
 
-  // Node colours once.
+  // Node colours, again whenever the theme changes.
   useEffect(() => {
     const mesh = nodesRef.current;
     if (!mesh) return;
@@ -145,7 +149,7 @@ function Network({ compact, still, theme }: { compact: boolean; still: boolean; 
     });
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [graph]);
+  }, [graph, theme]);
 
   useEffect(() => {
     const onMove = (e: PointerEvent) => {
@@ -321,17 +325,22 @@ export default function NeuralNet() {
     readTheme();
     document.addEventListener('themechange', readTheme);
 
-    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0 });
+    // Render only while the scene is on screen and the tab is in front.
+    let onScreen = true;
+    const syncVisible = () => setVisible(onScreen && !document.hidden);
+    const io = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      syncVisible();
+    });
     if (wrap.current) io.observe(wrap.current);
-    const onVis = () => setVisible(!document.hidden);
-    document.addEventListener('visibilitychange', onVis);
+    document.addEventListener('visibilitychange', syncVisible);
 
     setReady(true);
     return () => {
       motion.removeEventListener('change', sync);
       small.removeEventListener('change', sync);
       document.removeEventListener('themechange', readTheme);
-      document.removeEventListener('visibilitychange', onVis);
+      document.removeEventListener('visibilitychange', syncVisible);
       io.disconnect();
     };
   }, []);
@@ -341,6 +350,8 @@ export default function NeuralNet() {
       {ready && (
         <Boundary>
           <Canvas
+            // Crossing the breakpoint swaps the graph: start over with a matching camera and no stale pulses.
+            key={compact ? 'compact' : 'full'}
             dpr={[1, 1.75]}
             camera={{ position: [0, 0, compact ? 11.5 : 12], fov: 45 }}
             frameloop={still ? 'demand' : visible ? 'always' : 'never'}

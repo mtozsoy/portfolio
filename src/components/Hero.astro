@@ -1,5 +1,5 @@
 ---
-import NeuralNet from './NeuralNet';
+import WordPrediction, { type Step } from './WordPrediction';
 import { cvHref, localePath, useTranslations, type Lang } from '../i18n/ui';
 
 interface Props {
@@ -8,16 +8,57 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = useTranslations(lang);
+
+// The two runner-up words for each word of the headline, in order, with odds
+// for [headline word, first, second]. Illustrative, not measured from a model.
+type Alternatives = [string, string, Step['odds']];
+const alternatives: Record<Lang, Alternatives[]> = {
+  tr: [
+    ['Büyük', 'Yapay', [71, 18, 11]],
+    ['bilgisini', 'kurslarını', [82, 12, 6]],
+    ['küçük', 'yeni', [64, 21, 15]],
+    ['verilere', 'ürünlere', [58, 24, 18]],
+    ['taşıyorum.', 'ekliyorum.', [77, 14, 9]],
+  ],
+  en: [
+    ['We', 'You', [74, 17, 9]],
+    ['build', 'turn', [52, 30, 18]],
+    ['small', 'vision', [79, 13, 8]],
+    ['tools', 'tasks', [86, 9, 5]],
+    ['with', 'for', [68, 19, 13]],
+    ['new', 'live', [61, 23, 16]],
+    ['products.', 'apps.', [66, 20, 14]],
+  ],
+};
+const titleWords = t('hero.title').split(' ');
+if (titleWords.length !== alternatives[lang].length) {
+  throw new Error(`hero.title (${lang}) changed: update its alternatives in Hero.astro`);
+}
+const steps: Step[] = titleWords.map((word, i) => {
+  const [first, second, odds] = alternatives[lang][i];
+  return { words: [word, first, second], odds };
+});
 ---
 
 <section class="hero" aria-labelledby="hero-title">
+  <script is:inline>
+    // Hide the words before first paint only if they are going to be animated,
+    // and never leave the headline empty if the scene does not start.
+    (() => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const root = document.documentElement;
+      root.classList.add('words-pending');
+      setTimeout(() => root.classList.remove('words-pending'), 4000);
+    })();
+  </script>
+
   <div class="scene" aria-hidden="true">
-    <NeuralNet client:idle />
+    <WordPrediction client:load steps={steps} lang={lang} target="hero-title" />
   </div>
 
   <div class="wrap copy">
     <p class="kicker">{t('hero.kicker')}</p>
-    <h1 id="hero-title">{t('hero.title')}</h1>
+    <h1 id="hero-title">{titleWords.map((word, i) => <>{i > 0 && ' '}<span data-word>{word}</span></>)}</h1>
     <p class="lead">{t('hero.body')}</p>
     <div class="actions">
       <a class="btn btn-primary" href={localePath(lang, '/projects')}>{t('hero.cta.projects')}</a>
@@ -28,6 +69,10 @@ const t = useTranslations(lang);
 </section>
 
 <style>
+  :global(.words-pending) [data-word] {
+    opacity: 0;
+  }
+
   .hero {
     position: relative;
     display: grid;
@@ -36,16 +81,12 @@ const t = useTranslations(lang);
     isolation: isolate;
   }
 
-  /* Network bleeds off the right edge and fades out under the headline. */
+  /* Covers the whole hero: the blocks fly from the right into the headline. */
   .scene {
     position: absolute;
     z-index: -1;
-    top: -6rem;
-    bottom: -2rem;
-    left: 40%;
-    right: 0;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 38%);
-    mask-image: linear-gradient(to right, transparent, #000 38%);
+    inset: 0;
+    pointer-events: none;
   }
 
   .copy {
@@ -121,16 +162,9 @@ const t = useTranslations(lang);
       display: block;
       min-height: 0;
     }
-    .scene {
-      position: relative;
-      inset: auto;
-      height: 20rem;
-      -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
-      mask-image: linear-gradient(to bottom, #000 70%, transparent);
-    }
+    /* Room for the blocks above the text. */
     .copy {
-      padding-block: 0 3rem;
-      margin-top: -2rem;
+      padding-block: 18.5rem 3rem;
     }
     .kicker {
       margin-bottom: 1rem;

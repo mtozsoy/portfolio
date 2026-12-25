@@ -1,7 +1,7 @@
 ---
 /** Figma: "Project row" (Status variants) and "Project row/Mobile". */
 import { categoryLabels, statusLabels, type Project } from '../data/projects';
-import type { Lang } from '../i18n/ui';
+import { localePath, type Lang } from '../i18n/ui';
 
 interface Props {
   project: Project;
@@ -9,11 +9,10 @@ interface Props {
 }
 
 const { project: p, lang } = Astro.props;
-const Tag = p.repo ? 'a' : 'div';
 ---
 
 <li class="row" data-cats={p.categories.join('|')}>
-  <Tag class="inner" href={p.repo} rel={p.repo ? 'noopener' : undefined}>
+  <a class="inner" href={localePath(lang, `/projects/${p.slug}`)}>
     <div class="main">
       <h3>{p.name}</h3>
       {p.role && <p class="role">{p.role[lang]}</p>}
@@ -23,7 +22,7 @@ const Tag = p.repo ? 'a' : 'div';
       <p class="cats">{p.categories.map((c) => categoryLabels[lang][c]).join(', ')}</p>
       <span class="status" data-status={p.status}>{statusLabels[lang][p.status]}</span>
     </div>
-  </Tag>
+  </a>
 </li>
 
 <style>

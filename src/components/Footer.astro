@@ -10,9 +10,11 @@ const t = useTranslations(lang);
 const year = new Date().getFullYear();
 ---
 
-<footer class="wrap footer">
-  <p>© {year} {site.name}</p>
-  <p>{t('footer.built')}</p>
+<footer class="wrap">
+  <div class="footer">
+    <p>© {year} {site.name}</p>
+    <p>{t('footer.built')}</p>
+  </div>
 </footer>
 
 <style>

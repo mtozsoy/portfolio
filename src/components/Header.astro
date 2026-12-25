@@ -30,7 +30,7 @@ const current = Astro.url.pathname.replace(/\/$/, '');
         {
           links.map((l) => (
             <li>
-              <a href={l.href} aria-current={current === l.href.replace(/\/$/, '') ? 'page' : undefined}>
+              <a href={l.href} aria-current={current === l.href.replace(/\/$/, '') ? 'page' : current.startsWith(`${l.href}/`) ? 'true' : undefined}>
                 {l.label}
               </a>
             </li>
@@ -61,7 +61,14 @@ const current = Astro.url.pathname.replace(/\/$/, '');
   document.querySelector('[data-theme-toggle]')?.addEventListener('click', () => {
     const next = root.dataset.theme === 'light' ? 'dark' : 'light';
     root.dataset.theme = next;
-    localStorage.setItem('theme', next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Storage blocked: the choice lasts for this page only.
+    }
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', getComputedStyle(root).getPropertyValue('--bg').trim());
     document.dispatchEvent(new CustomEvent('themechange', { detail: next }));
   });
 
@@ -76,7 +83,10 @@ const current = Astro.url.pathname.replace(/\/$/, '');
     if ((e.target as HTMLElement).closest('a')) setMenu(false);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') setMenu(false);
+    if (e.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menuBtn.focus();
+    }
   });
 
   const header = document.querySelector('.site-header');
@@ -107,6 +117,7 @@ const current = Astro.url.pathname.replace(/\/$/, '');
   }
 
   .brand {
+    padding-block: 0.625rem;
     font-weight: 600;
     font-size: 0.9375rem;
     margin-right: auto;
@@ -126,7 +137,7 @@ const current = Astro.url.pathname.replace(/\/$/, '');
   }
 
   .links a:hover,
-  .links a[aria-current='page'],
+  .links a[aria-current],
   .lang:hover {
     color: var(--ink);
   }
@@ -137,6 +148,11 @@ const current = Astro.url.pathname.replace(/\/$/, '');
     gap: 1.5rem;
   }
 
+  .links a {
+    display: block;
+    padding-block: 0.625rem;
+  }
+
   .divider {
     width: 1px;
     height: 1rem;
@@ -144,12 +160,21 @@ const current = Astro.url.pathname.replace(/\/$/, '');
   }
 
   .lang {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    margin-inline: -0.75rem;
     color: var(--ink);
   }
 
   .icon-btn {
     display: grid;
     place-items: center;
+    /* 44px target; the negative margin keeps the icon where the design puts it. */
+    width: 2.75rem;
+    height: 2.75rem;
+    margin: 0 -0.8125rem;
     padding: 0;
     border: 0;
     background: none;

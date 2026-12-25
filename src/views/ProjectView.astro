@@ -1,0 +1,245 @@
+---
+/** One project: the summary and details first, links to the code at the end. */
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { categoryLabels, projects, statusLabels, type Project } from '../data/projects';
+import { localePath, site, useTranslations, type Lang } from '../i18n/ui';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project: p, lang } = Astro.props;
+const t = useTranslations(lang);
+const next = projects[(projects.indexOf(p) + 1) % projects.length];
+
+const links = [
+  ...(p.demo ? [{ href: p.demo, label: t('projects.demo') }] : []),
+  ...(p.repo ? [{ href: p.repo, label: t('projects.source') }] : []),
+].map((l) => ({ ...l, note: l.href.replace('https://', '') }));
+if (!links.length) {
+  links.push({ href: `mailto:${site.email}?subject=${encodeURIComponent(p.name)}`, label: t('projects.ask'), note: site.email });
+}
+---
+
+<Base title={p.name} description={p.summary[lang]}>
+  <article class="wrap page">
+    <a class="text-link" href={localePath(lang, '/projects')}><span aria-hidden="true">←</span> {t('projects.back')}</a>
+
+    <header class="head">
+      <h1 class="h1">{p.name}</h1>
+      <p class="lead">{p.summary[lang]}</p>
+    </header>
+
+    {
+      p.image && (
+        <Image
+          class="shot"
+          src={p.image.src}
+          alt={p.image.alt[lang]}
+          widths={[480, 800, 1200, 1800]}
+          sizes="(max-width: 1200px) 92vw, 1130px"
+          quality={80}
+          loading="eager"
+          fetchpriority="high"
+        />
+      )
+    }
+
+    <dl class="facts">
+      <div>
+        <dt>{t('projects.fact.status')}</dt>
+        <dd><span class="status" data-status={p.status}>{statusLabels[lang][p.status]}</span></dd>
+      </div>
+      {
+        p.role && (
+          <div>
+            <dt>{t('projects.fact.role')}</dt>
+            <dd>{p.role[lang]}</dd>
+          </div>
+        )
+      }
+      <div>
+        <dt>{t('projects.fact.category')}</dt>
+        <dd>{p.categories.map((c) => categoryLabels[lang][c]).join(', ')}</dd>
+      </div>
+      <div>
+        <dt>{t('projects.fact.stack')}</dt>
+        <dd>{p.stack.join(', ')}</dd>
+      </div>
+    </dl>
+
+    <section class="block" aria-labelledby="highlights">
+      <h2 id="highlights" class="h3">{t('projects.highlights')}</h2>
+      <ul class="points">
+        {p.points[lang].map((point) => <li>{point}</li>)}
+      </ul>
+    </section>
+
+    <section class="block" aria-labelledby="links">
+      <h2 id="links" class="h3">{t('projects.links')}</h2>
+      <ul class="links">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} rel="noopener">
+                <span class="label">{l.label}</span>
+                <span class="note">{l.note}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <a class="next" href={localePath(lang, `/projects/${next.slug}`)}>
+      <span class="note">{t('projects.next')}</span>
+      <span class="next-name">{next.name} <span aria-hidden="true">→</span></span>
+    </a>
+  </article>
+</Base>
+
+<style>
+  .page {
+    padding-block: clamp(2rem, 1.5rem + 2vw, 4rem) 2rem;
+  }
+
+  .head {
+    display: grid;
+    gap: 1.25rem;
+    margin-block: 2.5rem 3rem;
+  }
+
+  h1 {
+    overflow-wrap: anywhere;
+  }
+
+  .lead {
+    max-width: 40rem;
+    font-size: var(--text-large);
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 3rem;
+    border: 1px solid var(--line);
+    border-radius: 0.75rem;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem 4rem;
+    margin: 0;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--line);
+  }
+
+  .facts div {
+    max-width: 24rem;
+  }
+
+  dt,
+  .note {
+    font-size: var(--text-small);
+    color: var(--muted);
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    font-weight: 500;
+  }
+
+  dd .status {
+    font-size: inherit;
+    color: inherit;
+  }
+
+  .block {
+    display: grid;
+    grid-template-columns: var(--col) minmax(0, 1fr);
+    gap: 1.25rem 3rem;
+    padding-block: 3rem;
+  }
+
+  .block + .block {
+    border-top: 1px solid var(--line);
+  }
+
+  .points {
+    display: grid;
+    gap: 1.25rem;
+    max-width: 40rem;
+  }
+
+  .links a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 2rem;
+    padding-block: 1rem;
+  }
+
+  .links li:first-child a {
+    padding-top: 0;
+  }
+
+  .links li + li {
+    border-top: 1px solid var(--line);
+  }
+
+  .label {
+    font-size: var(--text-h3);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+  }
+
+  .links .note {
+    overflow-wrap: anywhere;
+  }
+
+  .links a:hover .label,
+  .next:hover .next-name {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  .next {
+    display: grid;
+    gap: 0.25rem;
+    padding-block: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .next-name {
+    font-family: var(--font-display);
+    font-size: var(--text-project);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  @media (max-width: 760px) {
+    .shot {
+      margin-bottom: 2rem;
+      border-radius: 0.5rem;
+    }
+    .facts {
+      display: grid;
+      gap: 1.25rem;
+    }
+    .block {
+      grid-template-columns: 1fr;
+      padding-block: 2rem;
+    }
+  }
+</style>

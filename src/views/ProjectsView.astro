@@ -29,7 +29,7 @@ const groups: { title: string; items: Project[] }[] = [
       <p class="lead muted">{t('projects.page.lead')}</p>
     </header>
 
-    <FilterBar label={t('projects.filter.label')} allLabel={t('projects.filter.all')} options={options} />
+    <FilterBar label={t('projects.filter.label')} allLabel={t('projects.filter.all')} countLabel={t('filter.count')} options={options} />
 
     {
       groups.map((g) => (

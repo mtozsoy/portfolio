@@ -1,3 +1,7 @@
+import type { ImageMetadata } from 'astro';
+import crmShot from '../assets/projects/crm-dashboard.png';
+import examShot from '../assets/projects/exam-scheduling-system.png';
+import gamesShot from '../assets/projects/gamesug.png';
 import type { Lang } from '../i18n/ui';
 
 export type Status = 'completed' | 'in-progress' | 'prototype' | 'early';
@@ -24,6 +28,10 @@ export interface Project {
   categories: Category[];
   stack: string[];
   repo?: string;
+  /** Live version, if there is one. */
+  demo?: string;
+  /** Screenshot of the running app, with sample data only. */
+  image?: { src: ImageMetadata; alt: L<string> };
   role?: L<string>;
   summary: L<string>;
   points: L<string[]>;
@@ -71,6 +79,13 @@ export const projects: Project[] = [
     categories: ['backend', 'fullstack'],
     stack: ['FastAPI', 'SQLAlchemy', 'SQL Server', 'React', 'TypeScript'],
     repo: 'https://github.com/mtozsoy/exam-scheduling-system',
+    image: {
+      src: examShot,
+      alt: {
+        tr: 'Sınav planlama sihirbazı: ders ve sınav türü seçimi, sistem kontrolleri ve ilk sınav önerisi',
+        en: 'Exam planning wizard: course and exam type fields, system checks and the first suggested slot (interface in Turkish)',
+      },
+    },
     summary: {
       tr: 'Üniversite sınavlarını salon, öğrenci ve gözetmen çakışması olmadan planlayan web uygulaması.',
       en: 'Web app that plans university exams without room, student or invigilator clashes.',
@@ -99,18 +114,25 @@ export const projects: Project[] = [
     categories: ['llm', 'ml'],
     stack: ['Python', 'Streamlit', 'scikit-learn', 'pandas', 'Groq API'],
     repo: 'https://github.com/mtozsoy/GamesUG',
+    image: {
+      src: gamesShot,
+      alt: {
+        tr: 'GamesUG: yazılan oyun zevki, çıkarılan etiketler ve önerilen oyunlar',
+        en: 'GamesUG: a typed description of taste, the extracted tags and the suggested games (interface in Turkish)',
+      },
+    },
     summary: {
       tr: 'Sevdiğin oyunları günlük dille anlat, Steam önerileri al.',
       en: 'Describe the games you like in plain language and get Steam recommendations.',
     },
     points: {
       tr: [
-        'Groq API (LLaMA 3) serbest metni standart Steam etiketlerine çevirir.',
+        'Groq API (GPT-OSS 20B) serbest metni standart Steam etiketlerine çevirir.',
         'Hibrit skor: TF-IDF kosinüs benzerliği, olumlu inceleme sayısıyla çarpılır.',
         'Filtre balonuna girmemek için en iyi 30 oyundan rastgele 5 tanesi seçilir.',
       ],
       en: [
-        'Groq API (LLaMA 3) turns free text into standard Steam tags.',
+        'Groq API (GPT-OSS 20B) turns free text into standard Steam tags.',
         'Hybrid score: TF-IDF cosine similarity multiplied by positive review count.',
         'A serendipity step picks 5 random games from the top 30 to avoid a filter bubble.',
       ],
@@ -151,6 +173,14 @@ export const projects: Project[] = [
     categories: ['fullstack', 'llm'],
     stack: ['Next.js 16', 'React 19', 'PostgreSQL', 'Better Auth', 'Vercel AI SDK'],
     repo: 'https://github.com/mtozsoy/A_CRM_Dashboard',
+    demo: 'https://a-crm-dashboard.vercel.app',
+    image: {
+      src: crmShot,
+      alt: {
+        tr: 'CRM ana sayfası: satış, müşteri, görev ve destek özetleri ile iki grafik',
+        en: 'CRM home page: sales, customer, task and support totals with two charts (interface in Turkish)',
+      },
+    },
     summary: {
       tr: 'Müşteri, satış, görev, destek ve finans yönetimini tek panelde toplayan CRM.',
       en: 'Customer, sales, task, support and finance management in one dashboard.',
@@ -303,7 +333,18 @@ export const projects: Project[] = [
       tr: "Riga'daki çalışma kafelerini etkileşimli haritada bulan full-stack uygulama (Erasmus+ projesi).",
       en: 'Full-stack app for finding study cafes in Riga on an interactive map (Erasmus+ project).',
     },
-    points: { tr: [], en: [] },
+    points: {
+      tr: [
+        'Benim katkım: giriş, kayıt ve profil bölümleri.',
+        'Kafeler Wi-Fi kalitesi, priz ve sessiz alan durumuna göre haritada süzülür.',
+        'Kullanıcılar 1-5 yıldız verip yorum yazabilir.',
+      ],
+      en: [
+        'My part: the login, register and profile sections.',
+        'Cafes are filtered on the map by Wi-Fi quality, power outlets and quiet zones.',
+        'Users can leave a 1-5 star rating and a written review.',
+      ],
+    },
   },
   {
     slug: 'minimax-alpha-beta',
@@ -318,6 +359,17 @@ export const projects: Project[] = [
       tr: 'Oyun ağacı, minimax ve alpha-beta budamasıyla çalışan takım oyunu (Fundamentals of AI dersi).',
       en: 'Team-built number game with a game tree, minimax and alpha-beta pruning (Fundamentals of AI).',
     },
-    points: { tr: [], en: [] },
+    points: {
+      tr: [
+        'Benim katkım: yapay zekânın hamlesini işleyen akış, hamlenin ekranda gösterimi ve arayüz iyileştirmeleri.',
+        'Her turda minimax ya da alpha-beta seçilebilir.',
+        'Oyuna insanın mı bilgisayarın mı başlayacağı seçilir.',
+      ],
+      en: [
+        "My part: the flow that handles the AI's move, showing that move on screen and interface improvements.",
+        'Minimax or alpha-beta can be chosen every round.',
+        'You choose whether the human or the computer starts.',
+      ],
+    },
   },
 ];

@@ -29,15 +29,20 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang="tr" href={new URL(switchLangPath(Astro.url, 'tr'), Astro.site)} />
     <link rel="alternate" hreflang="en" href={new URL(switchLangPath(Astro.url, 'en'), Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={new URL(switchLangPath(Astro.url, 'tr'), Astro.site)} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     {hasPosts && <link rel="alternate" type="application/rss+xml" title={`${site.name} blog`} href="/rss.xml" />}
-    <meta name="theme-color" content="#14112b" />
+    <meta name="theme-color" content="#0f0d1a" />
     <script is:inline>
       (() => {
-        const saved = localStorage.getItem('theme');
+        let saved = null;
+        try {
+          saved = localStorage.getItem('theme');
+        } catch {}
         const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
         document.documentElement.dataset.theme = theme;
+        if (theme === 'light') document.querySelector('meta[name="theme-color"]').content = '#f7f6fb';
       })();
     </script>
   </head>
